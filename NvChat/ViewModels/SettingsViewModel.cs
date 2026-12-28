@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hwans.Wpf.Theming;
 using NvChat.Localization;
 using NvChat.Models;
 using NvChat.Services;
@@ -14,6 +15,9 @@ public sealed record LanguageOption(string Culture, string Display);
 
 /// <summary>테마 선택 항목.</summary>
 public sealed record ThemeOption(string Value, string Display);
+
+/// <summary>유리 배경 선택 항목.</summary>
+public sealed record GlassOption(string Value, string Display);
 
 /// <summary>설정 > 키보드 단축키 표의 한 줄.</summary>
 public sealed record ShortcutEntry(string Description, string Keys);
@@ -28,6 +32,7 @@ public sealed partial class SettingsViewModel : WindowViewModel
 
     private readonly string _originalCulture;
     private readonly string _originalTheme;
+    private readonly string _originalGlass;
     private readonly double _originalScale;
 
     public SettingsViewModel(AppSettings current, IReadOnlyList<string>? modelIds = null)
@@ -63,14 +68,22 @@ public sealed partial class SettingsViewModel : WindowViewModel
 
         Themes =
         [
-            new(ThemeNames.System, L["ThemeSystem"]),
-            new(ThemeNames.Dark, L["ThemeDark"]),
-            new(ThemeNames.Light, L["ThemeLight"]),
-            new(ThemeNames.HighContrast, L["ThemeHighContrast"]),
+            new(nameof(AppTheme.System), L["ThemeSystem"]),
+            new(nameof(AppTheme.Dark), L["ThemeDark"]),
+            new(nameof(AppTheme.Light), L["ThemeLight"]),
+            new(nameof(AppTheme.HighContrast), L["ThemeHighContrast"]),
+        ];
+        GlassOptions =
+        [
+            new(nameof(WindowGlass.None), L["GlassNone"]),
+            new(nameof(WindowGlass.Mica), L["GlassMica"]),
+            new(nameof(WindowGlass.Acrylic), L["GlassAcrylic"]),
         ];
         _originalTheme = current.Theme;
-        _originalScale = ThemeManager.Instance.Scale;
+        _originalGlass = current.Glass;
+        _originalScale = AppearanceService.Instance.Scale;
         SelectedTheme = Themes.FirstOrDefault(t => t.Value == current.Theme) ?? Themes[0];
+        SelectedGlass = GlassOptions.FirstOrDefault(g => g.Value == current.Glass) ?? GlassOptions[0];
         UiScalePercent = Math.Round(_originalScale * 100);
 
         Presets = new ObservableCollection<PromptPreset>((current.Presets ?? AppSettings.DefaultPresets()).Select(p => new PromptPreset(p.Name, p.Text)));
@@ -106,6 +119,14 @@ public sealed partial class SettingsViewModel : WindowViewModel
     public LanguageOption[] Languages { get; }
 
     public ThemeOption[] Themes { get; }
+
+    public GlassOption[] GlassOptions { get; }
+
+    /// <summary>이 Windows 에서 유리 배경을 쓸 수 있는지. 못 쓰면 설정에 내놓지 않는다.</summary>
+    public static bool SupportsGlass => ThemeManager.SupportsGlass;
+
+    /// <summary>고대비에서는 유리를 쓰지 않는다.</summary>
+    public bool IsGlassAvailable => ThemeManager.Effective != AppTheme.HighContrast;
 
     public IReadOnlyList<string> ModelIds { get; }
 
@@ -181,6 +202,9 @@ public sealed partial class SettingsViewModel : WindowViewModel
     [ObservableProperty]
     public partial ThemeOption? SelectedTheme { get; set; }
 
+    [ObservableProperty]
+    public partial GlassOption? SelectedGlass { get; set; }
+
     /// <summary>본문 확대 배율(%).</summary>
     [ObservableProperty]
     public partial double UiScalePercent { get; set; }
@@ -246,7 +270,7 @@ public sealed partial class SettingsViewModel : WindowViewModel
 
     partial void OnPresencePenaltyChanged(double value) => PresencePenalty = Math.Round(value, 2);
 
-    // 라이브 미리보기: 고르는 즉시 UI 언어/테마/배율을 바꾼다. (취소하면 RevertPreview 로 되돌린다)
+    // 라이브 미리보기: 고르는 즉시 UI 언어/테마/유리/배율을 바꾼다. (취소하면 RevertPreview 로 되돌린다)
     partial void OnSelectedLanguageChanged(LanguageOption? value)
     {
         if (value is not null) LocalizationManager.Instance.Culture = value.Culture;
@@ -254,19 +278,24 @@ public sealed partial class SettingsViewModel : WindowViewModel
         OnPropertyChanged(nameof(ContextLimitText));
     }
 
-    partial void OnSelectedThemeChanged(ThemeOption? value)
+    partial void OnSelectedThemeChanged(ThemeOption? value) => PreviewAppearance();
+
+    partial void OnSelectedGlassChanged(GlassOption? value) => PreviewAppearance();
+
+    private void PreviewAppearance()
     {
-        if (value is not null) ThemeManager.Instance.Apply(value.Value);
+        AppearanceService.Instance.Apply(SelectedTheme?.Value ?? _originalTheme, SelectedGlass?.Value ?? _originalGlass);
+        OnPropertyChanged(nameof(IsGlassAvailable));
     }
 
-    partial void OnUiScalePercentChanged(double value) => ThemeManager.Instance.Scale = value / 100.0;
+    partial void OnUiScalePercentChanged(double value) => AppearanceService.Instance.Scale = value / 100.0;
 
-    /// <summary>저장하지 않고 창을 닫았을 때 미리보기로 바꿔 둔 언어/테마/배율을 되돌린다.</summary>
+    /// <summary>저장하지 않고 창을 닫았을 때 미리보기로 바꿔 둔 언어/테마/유리/배율을 되돌린다.</summary>
     public void RevertPreview()
     {
         LocalizationManager.Instance.Culture = _originalCulture;
-        ThemeManager.Instance.Apply(_originalTheme);
-        ThemeManager.Instance.Scale = _originalScale;
+        AppearanceService.Instance.Apply(_originalTheme, _originalGlass);
+        AppearanceService.Instance.Scale = _originalScale;
     }
 
     /// <summary>단축키 입력 칸에서 누른 조합을 받는다(HotkeyCaptureBehavior).</summary>
@@ -300,7 +329,8 @@ public sealed partial class SettingsViewModel : WindowViewModel
         ContextTokenLimit = Math.Max(0, ContextTokenLimit),
         Language = SelectedLanguage?.Culture ?? _originalCulture,
         Theme = SelectedTheme?.Value ?? _originalTheme,
-        UiScale = ThemeManager.Instance.Scale,
+        Glass = SelectedGlass?.Value ?? _originalGlass,
+        UiScale = AppearanceService.Instance.Scale,
         Presets = Presets
             .Where(p => !string.IsNullOrWhiteSpace(p.Name))
             .Select(p => new PromptPreset(p.Name.Trim(), p.Text))

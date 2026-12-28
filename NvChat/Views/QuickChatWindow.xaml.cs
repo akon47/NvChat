@@ -20,16 +20,12 @@ public partial class QuickChatWindow : WindowView
             Hide();
             OpenMainRequested?.Invoke(this, EventArgs.Empty);
         });
-        HideCommand = new RelayCommand(Hide);
     }
 
     public event EventHandler? OpenMainRequested;
 
     /// <summary>"메인 열기" 버튼: 이 창을 숨기고 메인 창을 요청한다.</summary>
     public ICommand OpenMainCommand { get; }
-
-    /// <summary>닫기(X)/Esc: 종료가 아니라 숨김.</summary>
-    public ICommand HideCommand { get; }
 
     // MainViewModel 을 메인 창과 공유하므로 VM 닫기 프로토콜에서 제외한다.
     protected override bool UsesViewModelCloseProtocol => false;

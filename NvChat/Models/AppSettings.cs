@@ -70,6 +70,9 @@ public sealed class AppSettings
     /// <summary>테마: System(윈도우 설정을 따름) / Dark / Light / HighContrast.</summary>
     public string Theme { get; set; } = "System";
 
+    /// <summary>유리 배경: None(끔) / Mica / Acrylic. Windows 11 22H2 부터 쓸 수 있고, 그 아래에서는 꺼진 것으로 본다.</summary>
+    public string Glass { get; set; } = "None";
+
     /// <summary>본문 확대 배율(1.0 = 100%). Ctrl+= / Ctrl+- / Ctrl+0 으로도 바꾼다.</summary>
     public double UiScale { get; set; } = 1.0;
 
@@ -126,9 +129,10 @@ public sealed class AppSettings
         // 1.8 까지는 꺼짐을 번역된 표시 문구("끄기")로 저장했다. 언어와 무관한 값으로 바꾼다.
         GlobalHotkey = Services.HotKeyService.Normalize(GlobalHotkey);
 
-        if (!Services.ThemeNames.All.Contains(Theme)) Theme = Services.ThemeNames.System;
+        if (!Services.AppearanceService.Themes.Contains(Theme)) Theme = "System";
+        if (!Services.AppearanceService.Glasses.Contains(Glass)) Glass = "None";
         if (!double.IsFinite(UiScale) || UiScale <= 0) UiScale = 1.0;
-        UiScale = Math.Clamp(UiScale, Services.ThemeManager.MinScale, Services.ThemeManager.MaxScale);
+        UiScale = Math.Clamp(UiScale, Services.AppearanceService.MinScale, Services.AppearanceService.MaxScale);
         if (!double.IsFinite(SidebarWidth)) SidebarWidth = 280;
         SidebarWidth = Math.Clamp(SidebarWidth, MinSidebarWidth, MaxSidebarWidth);
         if (ContextTokenLimit < 0) ContextTokenLimit = 0;

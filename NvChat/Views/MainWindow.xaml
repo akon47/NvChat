@@ -10,12 +10,12 @@
     xmlns:loc="clr-namespace:NvChat.Localization"
     mc:Ignorable="d"
     Title="NvChat"
-    ShowTitleText="False"
+    TitleBarHeight="44"
     Width="1160"
     Height="780"
     MinWidth="520"
     MinHeight="460"
-    Style="{StaticResource NvWindowStyle}"
+    Style="{StaticResource AppWindowStyle}"
     WindowStartupLocation="CenterScreen"
     behaviors:WindowBehaviors.Placement="{Binding WindowPlacement}"
     behaviors:WindowBehaviors.SavePlacementCommand="{Binding SaveWindowPlacementCommand}"
@@ -45,17 +45,15 @@
     </views:WindowView.InputBindings>
 
     <!-- ================= 타이틀바: 사이드바 토글 + 모델 선택기 + 설정 ================= -->
-    <views:WindowView.TitleBarContent>
-        <Grid Margin="4,0,4,0">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                <Button Command="{Binding ToggleSidebarCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="8" ToolTip="{loc:Loc TipSidebarToggle}">
-                    <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconSidebar}" Width="18" Height="18" />
-                </Button>
+    <views:WindowView.TitleBarMainContent>
+        <Grid Margin="8,0,4,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Command="{Binding ToggleSidebarCommand}" Style="{StaticResource IconButtonStyle}" ToolTip="{loc:Loc TipSidebarToggle}" Content="{StaticResource IconSidebar}" />
 
                 <!-- 모델 선택기 -->
-                <Button x:Name="ModelPickerButton" Command="{Binding ToggleModelPickerCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="10,6" Margin="4,0,0,0" ToolTip="{loc:Loc TipModelPicker}">
+                <Button x:Name="ModelPickerButton" Command="{Binding ToggleModelPickerCommand}" Style="{StaticResource SubtleButtonStyle}" Margin="4,0,0,0" ToolTip="{loc:Loc TipModelPicker}">
                     <StackPanel Orientation="Horizontal">
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconChat}" Width="15" Height="15" Margin="0,0,7,0" />
+                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconChat}" FontSize="14" Margin="0,0,7,0" />
                         <!-- TargetNullValue/FallbackValue 는 바인딩을 받을 수 없으므로, 모델이 없을 때는 트리거로 기본 라벨을 넣는다. -->
                         <TextBlock Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" MaxWidth="280" TextTrimming="CharacterEllipsis">
                             <TextBlock.Style>
@@ -69,7 +67,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconChevronDown}" Width="13" Height="13" Margin="7,0,0,0" />
+                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconChevronDown}" FontSize="14" Margin="7,0,0,0" />
                     </StackPanel>
                 </Button>
 
@@ -77,24 +75,18 @@
                 <Popup IsOpen="{Binding IsModelPickerOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=ModelPickerButton}" Placement="Bottom"
                        StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" Focusable="True"
                        behaviors:PopupBehaviors.FocusOnOpen="{Binding ElementName=ModelSearchBox}">
-                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="10"
-                            Width="440" MaxHeight="500" Margin="6" SnapsToDevicePixels="True">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.5" Color="Black" />
-                        </Border.Effect>
+                    <Grid Width="440" MaxHeight="500" Margin="6,4,6,12">
+                    <Border Style="{StaticResource FloatingShadowStyle}" />
+                    <Border Style="{StaticResource FloatingBorderStyle}">
                         <Grid Margin="8">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="0,0,0,6">
-                                <TextBox x:Name="ModelSearchBox" Text="{Binding ModelSearchText, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhModelSearch}" Padding="30,7,10,7"
-                                         AutomationProperties.Name="{loc:Loc PhModelSearch}"
-                                         behaviors:PopupBehaviors.EnterCommand="{Binding SelectFirstModelCommand}" />
-                                <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconSearch}" Width="15" Height="15" HorizontalAlignment="Left" Margin="9,0,0,0"
-                                      Fill="{DynamicResource MutedForegroundBrush}" IsHitTestVisible="False" />
-                            </Grid>
+                            <TextBox x:Name="ModelSearchBox" Grid.Row="0" Margin="0,0,0,6" Style="{StaticResource SearchBoxStyle}" Text="{Binding ModelSearchText, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhModelSearch}"
+                                     AutomationProperties.Name="{loc:Loc PhModelSearch}"
+                                     behaviors:PopupBehaviors.EnterCommand="{Binding SelectFirstModelCommand}" />
                             <ListBox Grid.Row="1" ItemsSource="{Binding ModelsView}" SelectedItem="{Binding SelectedModel}" Background="Transparent" BorderThickness="0"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
@@ -104,7 +96,7 @@
                                     <GroupStyle>
                                         <GroupStyle.HeaderTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" FontWeight="SemiBold" Margin="10,8,0,3" />
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" FontWeight="SemiBold" Margin="10,8,0,3" />
                                             </DataTemplate>
                                         </GroupStyle.HeaderTemplate>
                                     </GroupStyle>
@@ -113,7 +105,7 @@
                                     <DataTemplate>
                                         <StackPanel>
                                             <TextBlock Text="{Binding Name}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Id}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Id}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -121,11 +113,11 @@
                             <!-- 목록 갱신은 자주 쓰지 않으므로 타이틀바가 아니라 선택기 안에 둔다. -->
                             <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,6,0,0">
                                 <Grid>
-                                    <TextBlock Text="{loc:Loc LoadingModels}" Foreground="{DynamicResource MutedForegroundBrush}" VerticalAlignment="Center" FontSize="11.5" Margin="8,0,0,0"
+                                    <TextBlock Text="{loc:Loc LoadingModels}" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" FontSize="12" Margin="8,0,0,0"
                                                Visibility="{Binding IsModelLoading, Converter={StaticResource BoolToVis}}" />
-                                    <Button HorizontalAlignment="Right" Command="{Binding RefreshModelsCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="8,5" FontSize="12">
+                                    <Button HorizontalAlignment="Right" Command="{Binding RefreshModelsCommand}" Style="{StaticResource SubtleButtonStyle}" FontSize="12">
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconRefresh}" Width="14" Height="14" />
+                                            <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconRefresh}" FontSize="14" />
                                             <TextBlock Text="{loc:Loc TipRefreshModels}" Margin="6,0,0,0" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
@@ -133,17 +125,18 @@
                             </Border>
                         </Grid>
                     </Border>
+                    </Grid>
                 </Popup>
             </StackPanel>
 
-            <Button HorizontalAlignment="Right" Command="{Binding OpenSettingsCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="10,6" ToolTip="{loc:Loc TipSettings}">
+            <Button HorizontalAlignment="Right" Command="{Binding OpenSettingsCommand}" Style="{StaticResource SubtleButtonStyle}" ToolTip="{loc:Loc TipSettings}" WindowChrome.IsHitTestVisibleInChrome="True">
                 <StackPanel Orientation="Horizontal">
-                    <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconSettings}" Width="16" Height="16" />
+                    <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconSettings}" FontSize="16" />
                     <TextBlock Text="{loc:Loc Settings}" Margin="7,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </Grid>
-    </views:WindowView.TitleBarContent>
+    </views:WindowView.TitleBarMainContent>
 
     <!-- ================= 본문 ================= -->
     <Grid>
@@ -153,7 +146,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ===== 좌측 사이드바: 접으면 폭이 0 으로 부드럽게 줄고, 오른쪽 가장자리를 끌어 폭을 바꿀 수 있다 ===== -->
-        <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}" ClipToBounds="True"
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBackgroundBrush}" ClipToBounds="True"
                 behaviors:LayoutBehaviors.ExpandedWidth="{Binding SidebarWidth}"
                 behaviors:LayoutBehaviors.Collapsed="{Binding IsSidebarCollapsed}">
             <!-- 안쪽은 펼친 폭으로 고정해 두어, 접히는 동안 내용이 다시 배치되지 않고 잘려 나가듯 사라진다. -->
@@ -167,24 +160,20 @@
 
                 <Border Grid.RowSpan="4" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" IsHitTestVisible="False" />
 
-                <Button Grid.Row="0" Command="{Binding NewConversationCommand}" Style="{StaticResource AccentButtonStyle}" Margin="12,12,12,6" Padding="12,9" ToolTip="{loc:Loc TipNewChat}"
+                <Button Grid.Row="0" Command="{Binding NewConversationCommand}" Style="{StaticResource AccentButtonStyle}" Margin="12,12,12,6" ToolTip="{loc:Loc TipNewChat}"
                         AutomationProperties.Name="{loc:Loc NewChat}">
                     <StackPanel Orientation="Horizontal">
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconPlus}" Width="15" Height="15" />
+                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconPlus}" FontSize="14" />
                         <TextBlock Text="{loc:Loc NewChat}" Margin="7,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 
-                <Grid Grid.Row="1" Margin="12,4,12,6">
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhSearchConversations}" FontSize="12.5" Padding="30,6,8,6" ToolTip="{loc:Loc TipSearch}"
-                             AutomationProperties.Name="{loc:Loc PhSearchConversations}"
-                             behaviors:FocusBehavior.FocusToken="{Binding SearchFocusToken}" behaviors:FocusBehavior.SelectAll="True" />
-                    <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconSearch}" Width="14" Height="14" HorizontalAlignment="Left" Margin="9,0,0,0"
-                          Fill="{DynamicResource MutedForegroundBrush}" IsHitTestVisible="False" />
-                </Grid>
+                <TextBox Grid.Row="1" Margin="12,4,12,6" Style="{StaticResource SearchBoxStyle}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhSearchConversations}" ToolTip="{loc:Loc TipSearch}"
+                         AutomationProperties.Name="{loc:Loc PhSearchConversations}"
+                         behaviors:FocusBehavior.FocusToken="{Binding SearchFocusToken}" behaviors:FocusBehavior.SelectAll="True" />
 
                 <!-- 그룹핑을 쓰면 ListBox 의 가상화가 꺼지므로 명시적으로 켠다(대화가 수백 개여도 보이는 줄만 만든다). -->
-                <ListBox Grid.Row="2" Background="Transparent" BorderThickness="0"
+                <ListBox Grid.Row="2" Padding="12,0"
                          ItemsSource="{Binding ConversationsView}" SelectedItem="{Binding SelectedConversation}"
                          HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
@@ -193,7 +182,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" FontWeight="SemiBold" Margin="14,10,0,3" />
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" FontWeight="SemiBold" Margin="8,10,0,3" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
@@ -235,25 +224,24 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Path Grid.Column="0" Data="{StaticResource IconPin}" Width="11" Height="11" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0"
-                                              Visibility="{Binding Pinned, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconPin}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" Grid.Column="0" Margin="0,0,5,0" Visibility="{Binding Pinned, Converter={StaticResource BoolToVis}}" />
                                         <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13"
                                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Title}" />
                                     </Grid>
                                     <Grid Margin="0,2,0,0">
-                                        <TextBlock x:Name="ConvSubtitle" Text="{Binding Subtitle}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="ConvSubtitle" Text="{Binding Subtitle}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
                                         <!-- 응답 생성 중 표시 -->
                                         <StackPanel x:Name="ConvBusy" Orientation="Horizontal" Visibility="Collapsed">
                                             <Ellipse x:Name="Dot1" Width="5" Height="5" Margin="0,0,4,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Opacity="0.3" />
                                             <Ellipse x:Name="Dot2" Width="5" Height="5" Margin="0,0,4,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Opacity="0.3" />
                                             <Ellipse x:Name="Dot3" Width="5" Height="5" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Opacity="0.3" />
-                                            <TextBlock Text="{loc:Loc Generating}" Foreground="{DynamicResource AccentBrush}" FontSize="11" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Loc Generating}" Foreground="{DynamicResource AccentTextBrush}" FontSize="11" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
 
                                 <!-- 인라인 이름 변경: Enter/포커스 잃음 = 확정, Esc = 취소 -->
-                                <TextBox x:Name="RenamePanel" Grid.Column="0" Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}" Visibility="Collapsed" Padding="6,4" FontSize="13"
+                                <TextBox x:Name="RenamePanel" Grid.Column="0" Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}" Visibility="Collapsed"
                                          AutomationProperties.Name="{loc:Loc TipRename}"
                                          behaviors:FocusBehavior.FocusWhenVisible="True" behaviors:FocusBehavior.SelectAll="True"
                                          behaviors:TextBoxCommitBehavior.CommitCommand="{Binding DataContext.CommitRenameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
@@ -263,17 +251,11 @@
                                 <!-- 평소엔 자리를 차지하지 않다가 마우스를 올리거나 줄을 고르면 나타난다(키보드로 고른 줄에서도 버튼에 닿을 수 있다). -->
                                 <StackPanel x:Name="Actions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed">
                                     <Button Command="{Binding DataContext.PinConversationCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
-                                            Style="{StaticResource SubtleButtonStyle}" Padding="6" ToolTip="{loc:Loc TipPinToggle}">
-                                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconPin}" Width="14" Height="14" />
-                                    </Button>
+                                            Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipPinToggle}" Content="{StaticResource IconPin}" />
                                     <Button Command="{Binding DataContext.BeginRenameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
-                                            Style="{StaticResource SubtleButtonStyle}" Padding="6" ToolTip="{loc:Loc TipRename}">
-                                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconPencil}" Width="14" Height="14" />
-                                    </Button>
+                                            Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipRename}" Content="{StaticResource IconPencil}" />
                                     <Button Command="{Binding DataContext.DeleteConversationCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
-                                            Style="{StaticResource SubtleButtonStyle}" Padding="6" ToolTip="{loc:Loc Delete}">
-                                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconDelete}" Width="14" Height="14" />
-                                    </Button>
+                                            Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc Delete}" Content="{StaticResource IconDelete}" />
                                 </StackPanel>
                             </Grid>
                             <DataTemplate.Triggers>
@@ -315,34 +297,32 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Path Grid.Column="0" Data="{StaticResource IconArrowDown}" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
-                                <TextBlock Grid.Column="1" Text="{Binding UpdateText}" Foreground="{DynamicResource ForegroundBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Grid.Column="2" Command="{Binding DismissUpdateCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="4" Margin="4,0,0,0" ToolTip="{loc:Loc Later}"
-                                        Visibility="{Binding IsUpdateIdle, Converter={StaticResource BoolToVis}}">
-                                    <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconClose}" Width="10" Height="10" />
-                                </Button>
+                                <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconArrowDown}" FontSize="14" Foreground="{DynamicResource AccentTextBrush}" Grid.Column="0" Margin="0,0,7,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding UpdateText}" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="2" Command="{Binding DismissUpdateCommand}" Style="{StaticResource RowIconButtonStyle}" Margin="4,0,0,0" ToolTip="{loc:Loc Later}"
+                                        Visibility="{Binding IsUpdateIdle, Converter={StaticResource BoolToVis}}" Content="{StaticResource IconClose}" />
                             </Grid>
 
                             <!-- 대기 상태: 설치 버튼 + 무엇이 바뀌었는지 -->
                             <Button Command="{Binding InstallUpdateCommand}" Style="{StaticResource AccentButtonStyle}" Content="{loc:Loc UpdateNow}"
-                                    Padding="0,6" Margin="0,8,0,0" FontSize="12"
+                                    Margin="0,8,0,0"
                                     Visibility="{Binding IsUpdateIdle, Converter={StaticResource BoolToVis}}" />
                             <Button Command="{Binding OpenReleaseNotesCommand}" Style="{StaticResource SubtleButtonStyle}" Content="{loc:Loc WhatsNew}"
-                                    Padding="0,4" Margin="0,4,0,0" FontSize="11.5"
+                                    Margin="0,4,0,0"
                                     Visibility="{Binding IsUpdateIdle, Converter={StaticResource BoolToVis}}" />
 
                             <!-- 진행 상태: 진행률 -->
                             <StackPanel Margin="0,8,0,0" Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}">
-                                <ProgressBar Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" Style="{StaticResource MeterProgressStyle}" />
-                                <TextBlock Text="{Binding UpdateProgressText}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="10.5" Margin="0,5,0,0" />
+                                <ProgressBar Value="{Binding UpdateProgress, Mode=OneWay}" Maximum="100" />
+                                <TextBlock Text="{Binding UpdateProgressText}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" Margin="0,5,0,0" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <!-- 현재 버전. 누르면 수동으로 새 버전을 확인한다. -->
                     <Button Command="{Binding CheckUpdateCommand}" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Center"
-                            Margin="0,6,0,8" Padding="10,3" ToolTip="{loc:Loc TipCheckUpdate}">
-                        <TextBlock Text="{Binding AppVersionText}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" />
+                            Margin="0,6,0,8" Padding="10,3" MinHeight="0" FontWeight="Normal" ToolTip="{loc:Loc TipCheckUpdate}">
+                        <TextBlock Text="{Binding AppVersionText}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -367,13 +347,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{Binding SelectedConversation.Title}" Foreground="{DynamicResource ForegroundBrush}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Command="{Binding OpenFindCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="8" ToolTip="{loc:Loc TipFind}">
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconSearch}" Width="17" Height="17" />
-                    </Button>
-                    <Button Command="{Binding ToggleAdvancedCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="8" ToolTip="{loc:Loc TipAdvanced}">
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconTune}" Width="17" Height="17" />
-                    </Button>
-                    <Button Style="{StaticResource SubtleButtonStyle}" Padding="8" ToolTip="{loc:Loc TipMore}" behaviors:MenuBehaviors.IsDropDown="True">
+                    <Button Command="{Binding OpenFindCommand}" Style="{StaticResource IconButtonStyle}" ToolTip="{loc:Loc TipFind}" Content="{StaticResource IconSearch}" />
+                    <Button Command="{Binding ToggleAdvancedCommand}" Style="{StaticResource IconButtonStyle}" ToolTip="{loc:Loc TipAdvanced}" Content="{StaticResource IconTune}" />
+                    <Button Style="{StaticResource IconButtonStyle}" ToolTip="{loc:Loc TipMore}" behaviors:MenuBehaviors.IsDropDown="True">
                         <Button.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="{loc:Loc MenuRegenLast}" InputGestureText="Ctrl+R" Command="{Binding RegenerateLastCommand}" />
@@ -386,20 +362,20 @@
                                 <MenuItem Header="{loc:Loc MenuClearMessages}" Command="{Binding ClearMessagesCommand}" />
                             </ContextMenu>
                         </Button.ContextMenu>
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconDotsHorizontal}" Width="17" Height="17" />
+                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconDotsHorizontal}" FontSize="16" />
                     </Button>
                 </StackPanel>
             </Grid>
 
             <!-- 고급 패널 -->
-            <Border Grid.Row="1" Margin="20,4,20,4" Padding="16" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+            <Border Grid.Row="1" Margin="20,4,20,4" Padding="16" Background="{DynamicResource ControlBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8"
                     Visibility="{Binding IsAdvancedOpen, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <!-- 이 대화의 모델별 사용량. 대화 중 모델을 바꾸면 항목이 늘어난다. -->
                     <StackPanel Margin="0,0,0,16" Visibility="{Binding SelectedConversation.HasUsage, Converter={StaticResource BoolToVis}}">
                         <Grid Margin="0,0,0,7">
                             <TextBlock Text="{loc:Loc ConversationUsage}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding SelectedConversation.UsageSummary}" HorizontalAlignment="Right" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11.5" />
+                            <TextBlock Text="{Binding SelectedConversation.UsageSummary}" HorizontalAlignment="Right" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
                         </Grid>
                         <ItemsControl ItemsSource="{Binding SelectedConversation.Usage}" Focusable="False">
                             <ItemsControl.ItemTemplate>
@@ -410,10 +386,10 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                            <TextBlock Text="{Binding ShortName}" Foreground="{DynamicResource ForegroundBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding ModelId}" />
-                                            <TextBlock Text="{Binding DetailText}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" Margin="0,1,0,0" />
+                                            <TextBlock Text="{Binding ShortName}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding ModelId}" />
+                                            <TextBlock Text="{Binding DetailText}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" Margin="0,1,0,0" />
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding TotalText}" Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding TotalText}" Foreground="{DynamicResource AccentTextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -433,17 +409,17 @@
                         <StackPanel Grid.Column="0">
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="Temperature" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
-                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=TemperatureSlider, StringFormat=F2}" />
+                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=TemperatureSlider, StringFormat=F2}" />
                             </Grid>
                             <Slider x:Name="TemperatureSlider" Minimum="0" Maximum="2" SmallChange="0.01" LargeChange="0.1" Value="{Binding SelectedConversation.Parameters.Temperature, Mode=TwoWay}" Margin="0,0,0,14" AutomationProperties.Name="Temperature" />
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="Top P" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
-                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=TopPSlider, StringFormat=F2}" />
+                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=TopPSlider, StringFormat=F2}" />
                             </Grid>
                             <Slider x:Name="TopPSlider" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding SelectedConversation.Parameters.TopP, Mode=TwoWay}" Margin="0,0,0,14" AutomationProperties.Name="Top P" />
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="{loc:Loc MaxTokens}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
-                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=MaxTokensSlider, StringFormat=N0}" />
+                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=MaxTokensSlider, StringFormat=N0}" />
                             </Grid>
                             <Slider x:Name="MaxTokensSlider" Minimum="256" Maximum="32768" SmallChange="256" LargeChange="1024" TickFrequency="256" IsSnapToTickEnabled="True"
                                     Value="{Binding SelectedConversation.Parameters.MaxTokens, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc MaxTokens}" />
@@ -451,12 +427,12 @@
                         <StackPanel Grid.Column="2">
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="Frequency Penalty" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
-                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=FreqSlider, StringFormat=F2}" />
+                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=FreqSlider, StringFormat=F2}" />
                             </Grid>
                             <Slider x:Name="FreqSlider" Minimum="-2" Maximum="2" SmallChange="0.01" LargeChange="0.1" Value="{Binding SelectedConversation.Parameters.FrequencyPenalty, Mode=TwoWay}" Margin="0,0,0,14" AutomationProperties.Name="Frequency Penalty" />
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="Presence Penalty" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" />
-                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=PresSlider, StringFormat=F2}" />
+                                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=PresSlider, StringFormat=F2}" />
                             </Grid>
                             <Slider x:Name="PresSlider" Minimum="-2" Maximum="2" SmallChange="0.01" LargeChange="0.1" Value="{Binding SelectedConversation.Parameters.PresencePenalty, Mode=TwoWay}" AutomationProperties.Name="Presence Penalty" />
                         </StackPanel>
@@ -465,7 +441,7 @@
             </Border>
 
             <!-- 상태 배너(경고/안내). 사용자가 닫을 수 있고, 실패한 요청은 여기서 바로 다시 시도한다. -->
-            <Border Grid.Row="2" Margin="20,4,20,4" Padding="12,9" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1" CornerRadius="8"
+            <Border Grid.Row="2" Margin="20,4,20,4" Padding="12,9" Background="{DynamicResource ControlBackgroundBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="8"
                     Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -475,15 +451,13 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Path Grid.Column="0" Data="{StaticResource IconAlert}" Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource WarnBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5" />
-                    <Button Grid.Column="2" Command="{Binding RetryCommand}" Content="{Binding RetryText}" Padding="12,5" Margin="10,0,0,0" FontSize="12.5"
+                    <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconAlert}" FontSize="16" Foreground="{DynamicResource WarningBrush}" Grid.Column="0" Margin="0,0,10,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13" />
+                    <Button Grid.Column="2" Command="{Binding RetryCommand}" Style="{StaticResource CompactButtonStyle}" Content="{Binding RetryText}" Margin="10,0,0,0"
                             Visibility="{Binding HasRetry, Converter={StaticResource BoolToVis}}" />
-                    <Button Grid.Column="3" Command="{Binding OpenSettingsCommand}" Style="{StaticResource SubtleButtonStyle}" Content="{loc:Loc OpenSettings}" Margin="10,0,0,0"
+                    <Button Grid.Column="3" Command="{Binding OpenSettingsCommand}" Style="{StaticResource CompactButtonStyle}" Content="{loc:Loc OpenSettings}" Margin="10,0,0,0"
                             Visibility="{Binding HasApiKey, Converter={StaticResource InverseBoolToVis}}" />
-                    <Button Grid.Column="4" Command="{Binding DismissStatusCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="6" Margin="6,0,0,0" ToolTip="{loc:Loc TipDismiss}">
-                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconClose}" Width="11" Height="11" />
-                    </Button>
+                    <Button Grid.Column="4" Command="{Binding DismissStatusCommand}" Style="{StaticResource RowIconButtonStyle}" Margin="6,0,0,0" ToolTip="{loc:Loc TipDismiss}" Content="{StaticResource IconClose}" />
                 </Grid>
             </Border>
 
@@ -498,7 +472,7 @@
                             Visibility="{Binding SelectedConversation.IsEmpty, Converter={StaticResource BoolToVis}}">
                     <Image Source="pack://application:,,,/NvChat;component/Resources/brand.png" Width="60" Height="60" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="{loc:Loc EmptyStateTitle}" Foreground="{DynamicResource ForegroundBrush}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,4" />
-                    <TextBlock Text="{loc:Loc EmptyStateSubtitle}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20" />
+                    <TextBlock Text="{loc:Loc EmptyStateSubtitle}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="13" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20" />
                     <ItemsControl ItemsSource="{Binding ExamplePrompts}" HorizontalAlignment="Center" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -507,21 +481,19 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Content="{Binding}" Margin="5" Padding="14,9" Command="{Binding DataContext.UseExamplePromptCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                <Button Content="{Binding}" Margin="4" FontWeight="Normal" Command="{Binding DataContext.UseExamplePromptCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
 
                 <!-- 대화 내 찾기 막대(Ctrl+F) -->
-                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,26,0" Padding="6" CornerRadius="10"
-                        Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
-                        Visibility="{Binding IsFindOpen, Converter={StaticResource BoolToVis}}">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.35" Color="Black" />
-                    </Border.Effect>
+                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,26,0"
+                      Visibility="{Binding IsFindOpen, Converter={StaticResource BoolToVis}}">
+                <Border Style="{StaticResource FloatingShadowStyle}" />
+                <Border Style="{StaticResource FloatingBorderStyle}" Padding="6">
                     <StackPanel Orientation="Horizontal">
-                        <TextBox Width="220" Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhFind}" FontSize="12.5" Padding="8,5"
+                        <TextBox Width="220" Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhFind}"
                                  AutomationProperties.Name="{loc:Loc PhFind}"
                                  behaviors:FocusBehavior.FocusToken="{Binding FindFocusToken}" behaviors:FocusBehavior.SelectAll="True">
                             <TextBox.InputBindings>
@@ -530,50 +502,27 @@
                                 <KeyBinding Key="Escape" Command="{Binding CloseFindCommand}" />
                             </TextBox.InputBindings>
                         </TextBox>
-                        <TextBlock Text="{Binding FindStatus}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11.5" VerticalAlignment="Center" MinWidth="52" TextAlignment="Center" Margin="6,0,2,0" />
-                        <Button Command="{Binding FindPreviousCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="6" ToolTip="{loc:Loc TipFindPrevious}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconChevronUp}" Width="14" Height="14" />
-                        </Button>
-                        <Button Command="{Binding FindNextCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="6" ToolTip="{loc:Loc TipFindNext}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconChevronDown}" Width="14" Height="14" />
-                        </Button>
-                        <Button Command="{Binding CloseFindCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="7" ToolTip="{loc:Loc TipDismiss}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconClose}" Width="11" Height="11" />
-                        </Button>
+                        <TextBlock Text="{Binding FindStatus}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" VerticalAlignment="Center" MinWidth="52" TextAlignment="Center" Margin="6,0,2,0" />
+                        <Button Command="{Binding FindPreviousCommand}" Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipFindPrevious}" Content="{StaticResource IconChevronUp}" />
+                        <Button Command="{Binding FindNextCommand}" Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipFindNext}" Content="{StaticResource IconChevronDown}" />
+                        <Button Command="{Binding CloseFindCommand}" Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipDismiss}" Content="{StaticResource IconClose}" />
                     </StackPanel>
                 </Border>
+                </Grid>
 
                 <!-- 맨 아래로: 목록이 끝에 있지 않을 때만 보인다 -->
-                <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,10" Width="36" Height="36"
-                        Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" Foreground="{DynamicResource ForegroundBrush}" ToolTip="{loc:Loc TipScrollBottom}"
+                <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,10" Style="{StaticResource RoundIconButtonStyle}" Content="{StaticResource IconArrowDown}" ToolTip="{loc:Loc TipScrollBottom}"
                         behaviors:ChatScroll.ScrollToBottomOf="{Binding ElementName=MessagesList}"
-                        Visibility="{Binding (behaviors:ChatScroll.IsAtBottom), ElementName=MessagesList, Converter={StaticResource InverseBoolToVis}}">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="18">
-                                <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconArrowDown}" Width="18" Height="18" />
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBackgroundBrush}" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
+                        Visibility="{Binding (behaviors:ChatScroll.IsAtBottom), ElementName=MessagesList, Converter={StaticResource InverseBoolToVis}}" />
 
                 <!-- 토스트(복사됨·삭제됨 등): 잠깐 떠서 사라진다. 실행 취소 같은 동작 버튼이 붙을 수 있다. -->
-                <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" Padding="14,7,8,7" CornerRadius="9" Opacity="0"
-                        IsHitTestVisible="{Binding IsToastVisible}"
-                        Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.4" Color="Black" />
-                    </Border.Effect>
-                    <Border.RenderTransform>
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" Opacity="0"
+                      IsHitTestVisible="{Binding IsToastVisible}">
+                    <Grid.RenderTransform>
                         <TranslateTransform Y="8" />
-                    </Border.RenderTransform>
-                    <Border.Style>
-                        <Style TargetType="Border">
+                    </Grid.RenderTransform>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsToastVisible}" Value="True">
                                     <DataTrigger.EnterActions>
@@ -599,27 +548,29 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </Border.Style>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding ToastText}" Foreground="{DynamicResource ForegroundBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <Button Command="{Binding InvokeToastActionCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="8,3" FontSize="12.5" FontWeight="SemiBold"
-                                Foreground="{DynamicResource AccentBrush}" Content="{Binding ToastActionText}"
+                    </Grid.Style>
+                    <Border Style="{StaticResource FloatingShadowStyle}" />
+                    <Border Style="{StaticResource FloatingBorderStyle}" MinHeight="38" Padding="14,4,8,4">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ToastText}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <Button Command="{Binding InvokeToastActionCommand}" Style="{StaticResource LinkButtonStyle}" FontSize="12" Content="{Binding ToastActionText}"
                                 Visibility="{Binding HasToastAction, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
-                </Border>
+                    </Border>
+                </Grid>
             </Grid>
 
             <!-- 컨텍스트 한도로 오래된 메시지를 빼고 보냈을 때의 안내 -->
             <TextBlock Grid.Row="4" Margin="24,2,24,0" MaxWidth="{StaticResource ConversationColumnWidth}" Text="{Binding SelectedConversation.ContextNote}"
-                       Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11.5" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" TextWrapping="Wrap"
                        Visibility="{Binding SelectedConversation.HasContextNote, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
 
             <!-- ===== 입력 (상단 텍스트 + 하단 툴바) ===== -->
-            <Border Grid.Row="5" Margin="20,6,20,16" Padding="12,10,10,8" Background="{DynamicResource ControlBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16"
+            <Border Grid.Row="5" Margin="20,6,20,16" Padding="12,10,10,8" Background="{DynamicResource ControlBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12"
                     MaxWidth="{StaticResource ConversationColumnWidth}" HorizontalAlignment="Stretch">
                 <StackPanel>
                     <TextBox Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
-                             Tag="{loc:Loc PhMessageInput}" Background="Transparent" BorderThickness="0" Padding="2,2,2,4" FontSize="{StaticResource BodyFontSize}"
+                             Tag="{loc:Loc PhMessageInput}" Background="Transparent" BorderThickness="0" Padding="2,2,2,4" MinHeight="0" FontSize="{StaticResource BodyFontSize}"
                              AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="240" VerticalScrollBarVisibility="Auto"
                              AutomationProperties.Name="{loc:Loc MessageInput}"
                              behaviors:FocusBehavior.FocusWhenVisible="True"
@@ -642,10 +593,8 @@
                                         <Image Source="{Binding Preview}" Stretch="UniformToFill" />
                                     </Border>
                                     <Button Command="{Binding DataContext.RemoveAttachmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                            Style="{StaticResource SubtleButtonStyle}" Foreground="White" Background="#B0000000" Width="18" Height="18" Padding="0"
-                                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0" ToolTip="{loc:Loc Remove}">
-                                        <Path Data="{StaticResource IconClose}" Width="10" Height="10" Stretch="Uniform" Fill="White" />
-                                    </Button>
+                                            Style="{StaticResource RowIconButtonStyle}" Foreground="White" Background="#B0000000" Width="18" Height="18"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0" ToolTip="{loc:Loc Remove}" Content="{StaticResource IconClose}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -654,11 +603,9 @@
                     <!-- 툴바 행 -->
                     <Grid Margin="0,2,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                            <Button Command="{Binding AttachImageCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="7" ToolTip="{loc:Loc TipAttachImage}">
-                                <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconAttach}" Width="19" Height="19" />
-                            </Button>
+                            <Button Command="{Binding AttachImageCommand}" Style="{StaticResource IconButtonStyle}" ToolTip="{loc:Loc TipAttachImage}" Content="{StaticResource IconAttach}" />
                             <!-- 프리셋 드롭다운: 설정의 프리셋 목록을 메뉴로 띄워 입력창에 삽입 -->
-                            <Button Style="{StaticResource SubtleButtonStyle}" Padding="8,6" ToolTip="{loc:Loc TipPresets}"
+                            <Button Style="{StaticResource SubtleButtonStyle}" ToolTip="{loc:Loc TipPresets}"
                                     behaviors:MenuBehaviors.IsDropDown="True" behaviors:MenuBehaviors.DropDownPlacement="Top">
                                 <Button.ContextMenu>
                                     <ContextMenu ItemsSource="{Binding PresetMenu}">
@@ -673,23 +620,23 @@
                                     </ContextMenu>
                                 </Button.ContextMenu>
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconBookmark}" Width="15" Height="15" />
-                                    <TextBlock Text="{loc:Loc Presets}" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12.5" />
+                                    <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconBookmark}" FontSize="14" />
+                                    <TextBlock Text="{loc:Loc Presets}" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="13" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
 
-                        <Button HorizontalAlignment="Right" Command="{Binding SendCommand}" Style="{StaticResource AccentButtonStyle}" Padding="14,7"
+                        <Button HorizontalAlignment="Right" Command="{Binding SendCommand}" Style="{StaticResource AccentButtonStyle}"
                                 Visibility="{Binding IsSelectedStreaming, Converter={StaticResource InverseBoolToVis}}" ToolTip="{loc:Loc Send}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{loc:Loc Send}" VerticalAlignment="Center" />
-                                <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconSend}" Width="15" Height="15" Margin="7,0,0,0" />
+                                <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconSend}" FontSize="14" Margin="7,0,0,0" />
                             </StackPanel>
                         </Button>
-                        <Button HorizontalAlignment="Right" Command="{Binding StopCommand}" Padding="14,7"
+                        <Button HorizontalAlignment="Right" Command="{Binding StopCommand}"
                                 Visibility="{Binding IsSelectedStreaming, Converter={StaticResource BoolToVis}}" ToolTip="{loc:Loc TipStop}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconStop}" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource ErrorBrush}" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconStop}" FontSize="14" Foreground="{DynamicResource DangerBrush}" />
                                 <TextBlock Text="{loc:Loc Stop}" Margin="7,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -698,7 +645,7 @@
             </Border>
 
             <!-- 파일을 끌어 올렸을 때: 놓을 수 있는 자리임을 알린다 -->
-            <Border Grid.RowSpan="6" Margin="12" CornerRadius="14" IsHitTestVisible="False" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+            <Border Grid.RowSpan="6" Margin="12" CornerRadius="14" IsHitTestVisible="False" Background="{DynamicResource AccentBrushOpacity20}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed" />
@@ -710,7 +657,7 @@
                     </Style>
                 </Border.Style>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Path Data="{StaticResource IconImage}" Width="44" Height="44" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconImage}" FontSize="20" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" />
                     <TextBlock Text="{loc:Loc DropImagesHere}" Foreground="{DynamicResource ForegroundBrush}" FontSize="15" FontWeight="SemiBold" Margin="0,12,0,0" />
                 </StackPanel>
             </Border>

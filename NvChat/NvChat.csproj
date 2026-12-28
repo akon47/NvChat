@@ -16,7 +16,7 @@
     <AssemblyTitle>NvChat</AssemblyTitle>
     <Product>NvChat</Product>
     <Company>NvChat</Company>
-    <Version>1.9.1</Version>
+    <Version>1.10.0</Version>
     <NeutralLanguage>ko-KR</NeutralLanguage>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
   </PropertyGroup>
@@ -44,6 +44,11 @@
   <ItemGroup>
     <!-- 순수 로직(마크다운 분할·제목 정리·컨텍스트 계산 등)은 internal 로 두고 테스트 프로젝트에만 연다. -->
     <InternalsVisibleTo Include="NvChat.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 공용 화면 라이브러리(테마 · 컨트롤 · 창 틀). 단일 exe 에 함께 묶인다. -->
+    <ProjectReference Include="..\Hwans.Wpf\Hwans.Wpf.csproj" />
   </ItemGroup>
 
   <ItemGroup>

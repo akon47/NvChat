@@ -95,8 +95,8 @@ public sealed partial class MainViewModel : WindowViewModel
         _settings = _settingsStore.Load();
         InitLanguage();
 
-        ThemeManager.Instance.Apply(_settings.Theme);
-        ThemeManager.Instance.Scale = _settings.UiScale;
+        AppearanceService.Instance.Apply(_settings.Theme, _settings.Glass);
+        AppearanceService.Instance.Scale = _settings.UiScale;
         IsSidebarCollapsed = _settings.SidebarCollapsed;
 
         _client = new NvidiaClient(() => _settings);
@@ -505,8 +505,8 @@ public sealed partial class MainViewModel : WindowViewModel
 
         // 언어/테마/배율은 라이브 미리보기로 이미 적용돼 있지만, 저장 값 기준으로 한 번 더 확정한다.
         if (!string.IsNullOrWhiteSpace(_settings.Language)) LocalizationManager.Instance.Culture = _settings.Language;
-        ThemeManager.Instance.Apply(_settings.Theme);
-        ThemeManager.Instance.Scale = _settings.UiScale;
+        AppearanceService.Instance.Apply(_settings.Theme, _settings.Glass);
+        AppearanceService.Instance.Scale = _settings.UiScale;
 
         OnPropertyChanged(nameof(HasApiKey));
         OnPropertyChanged(nameof(SendOnEnter));
@@ -563,20 +563,20 @@ public sealed partial class MainViewModel : WindowViewModel
     // ===== 확대/축소 =====
 
     [RelayCommand]
-    private void ZoomIn() => SetScale(ThemeManager.Instance.Scale + 0.1);
+    private void ZoomIn() => SetScale(AppearanceService.Instance.Scale + 0.1);
 
     [RelayCommand]
-    private void ZoomOut() => SetScale(ThemeManager.Instance.Scale - 0.1);
+    private void ZoomOut() => SetScale(AppearanceService.Instance.Scale - 0.1);
 
     [RelayCommand]
     private void ZoomReset() => SetScale(1.0);
 
     private void SetScale(double scale)
     {
-        ThemeManager.Instance.Scale = scale;
-        _settings.UiScale = ThemeManager.Instance.Scale;
+        AppearanceService.Instance.Scale = scale;
+        _settings.UiScale = AppearanceService.Instance.Scale;
         ScheduleSettingsSave();
-        ShowToast(L.Tr("ZoomLevel", (ThemeManager.Instance.Scale * 100).ToString("0")));
+        ShowToast(L.Tr("ZoomLevel", (AppearanceService.Instance.Scale * 100).ToString("0")));
     }
 
     // ===== 토스트 =====

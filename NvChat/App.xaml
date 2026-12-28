@@ -6,7 +6,12 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Themes/Generic.xaml" />
+                <!-- 공용 테마(색 · 컨트롤 · 창). 앱의 색은 Themes/ 에 있고 AppearanceService 가 얹는다. -->
+                <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Theme.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Converters.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Icons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Controls.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Messages.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

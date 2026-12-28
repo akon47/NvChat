@@ -14,7 +14,7 @@
     ShowInTaskbar="False"
     ShowMinimizeButton="False"
     ShowMaximizeButton="False"
-    Style="{StaticResource NvWindowStyle}"
+    Style="{StaticResource AppWindowStyle}"
     WindowStartupLocation="CenterOwner"
     d:DataContext="{d:DesignInstance vm:MessageDialogViewModel}"
     >
@@ -22,25 +22,26 @@
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
     </views:WindowView.InputBindings>
 
-    <StackPanel Margin="22,18,22,16">
-        <Grid>
+    <StackPanel>
+        <Grid Margin="24,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Path Grid.Column="0" Data="{StaticResource IconAlert}" Width="22" Height="22" Stretch="Uniform" Fill="{DynamicResource ErrorBrush}" VerticalAlignment="Top" Margin="0,0,14,0"
-                  Visibility="{Binding IsError, Converter={StaticResource BoolToVis}}" />
-            <TextBlock Grid.Column="1" Text="{Binding Message}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" FontSize="13.5" LineHeight="21" />
+            <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconAlert}" FontSize="20" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Top" Grid.Column="0" Margin="0,0,14,0" Visibility="{Binding IsError, Converter={StaticResource BoolToVis}}" />
+            <TextBlock Grid.Column="1" Text="{Binding Message}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" FontSize="13" LineHeight="20" />
         </Grid>
 
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
-            <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" Padding="18,8" Margin="0,0,10,0"
-                    Visibility="{Binding IsConfirmation, Converter={StaticResource BoolToVis}}" />
-            <!-- 되돌릴 수 없는 동작(삭제 등)은 경고색, 그 외는 액센트 -->
-            <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource DangerButtonStyle}" Padding="22,8" IsDefault="True"
-                    Visibility="{Binding IsDestructive, Converter={StaticResource BoolToVis}}" />
-            <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource AccentButtonStyle}" Padding="22,8" IsDefault="True"
-                    Visibility="{Binding IsDestructive, Converter={StaticResource InverseBoolToVis}}" />
-        </StackPanel>
+        <Border Style="{StaticResource DialogFooterStyle}">
+            <StackPanel Style="{StaticResource DialogButtonsPanelStyle}">
+                <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" Style="{StaticResource DialogButtonStyle}"
+                        Visibility="{Binding IsConfirmation, Converter={StaticResource BoolToVis}}" />
+                <!-- 되돌릴 수 없는 동작(삭제 등)은 경고색, 그 외는 액센트 -->
+                <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource DangerButtonStyle}" Height="32" MinWidth="90" Margin="8,0,0,0" IsDefault="True"
+                        Visibility="{Binding IsDestructive, Converter={StaticResource BoolToVis}}" />
+                <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource DialogPrimaryButtonStyle}" IsDefault="True"
+                        Visibility="{Binding IsDestructive, Converter={StaticResource InverseBoolToVis}}" />
+            </StackPanel>
+        </Border>
     </StackPanel>
 </views:WindowView>

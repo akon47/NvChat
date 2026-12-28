@@ -10,7 +10,9 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Icons.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/NvChat;component/Resources/Dictionaries/Controls.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/TextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Misc.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 메시지 목록과 그 안의 메시지 한 줄. 메인 창과 빠른 채팅 창이 같은 것을 쓴다(예전엔 창마다 따로 있어 빠른 채팅에는 추론·이미지·복사가 없었다).
@@ -20,8 +22,8 @@
     <sys:Double x:Key="ConversationColumnWidth">800</sys:Double>
 
     <!-- 본문 타이포그래피: MarkdownRenderer.BodyFontSize / BodyLineHeight 와 같은 값. -->
-    <sys:Double x:Key="BodyFontSize">14.5</sys:Double>
-    <sys:Double x:Key="BodyLineHeight">23</sys:Double>
+    <sys:Double x:Key="BodyFontSize">15</sys:Double>
+    <sys:Double x:Key="BodyLineHeight">24</sys:Double>
 
     <!-- 선택·복사가 되는 읽기 전용 텍스트(사용자 메시지, 추론, 오류). TextBlock 처럼 보이지만 드래그 선택과 Ctrl+C 가 된다. -->
     <Style x:Key="SelectableTextStyle" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -30,6 +32,8 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
         <Setter Property="Margin" Value="-2,0" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
@@ -52,7 +56,7 @@
             <!-- Background=Transparent 로 말풍선+여백+액션 영역 전체를 히트테스트 대상으로 만들어 마우스를 버튼으로 내려도 호버가 끊기지 않게 한다. -->
             <StackPanel x:Name="Column" HorizontalAlignment="Left" Background="Transparent">
                 <!-- 기본(어시스턴트)은 말풍선을 씌우지 않는다. 본문이 그대로 놓이고, 말풍선은 사용자 메시지에만 씌운다. -->
-                <Border x:Name="Bubble" Background="Transparent" BorderThickness="0" CornerRadius="14" Padding="2,2" HorizontalAlignment="Left">
+                <Border x:Name="Bubble" Background="Transparent" BorderThickness="0" CornerRadius="12" Padding="2,2" HorizontalAlignment="Left">
                     <StackPanel>
                         <!-- 첨부 이미지 -->
                         <ItemsControl ItemsSource="{Binding ImageSources}" Margin="0,0,0,8" Focusable="False" Visibility="{Binding HasImages, Converter={StaticResource BoolToVis}}">
@@ -72,9 +76,9 @@
 
                         <!-- 추론 섹션 -->
                         <StackPanel x:Name="ReasoningBox" Visibility="Collapsed" Margin="0,0,0,8">
-                            <Button Command="{Binding ToggleReasoningCommand}" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Left" Padding="6,3">
+                            <Button Command="{Binding ToggleReasoningCommand}" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Left" Margin="-7,0,0,0" Padding="6,3" MinHeight="0" FontWeight="Normal">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path x:Name="ReasoningChevron" Style="{StaticResource IconStyle}" Data="{StaticResource IconChevronRight}" Width="12" Height="12" />
+                                    <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconChevronRight}" FontSize="12" x:Name="ReasoningChevron" />
                                     <TextBlock Text="{loc:Loc Reasoning}" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12" />
                                 </StackPanel>
                             </Button>
@@ -88,8 +92,8 @@
                             <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinWidth="360" MaxHeight="280" VerticalScrollBarVisibility="Auto"
                                      FontSize="{StaticResource BodyFontSize}" behaviors:FocusBehavior.FocusWhenVisible="True" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-                                <Button Content="{loc:Loc Cancel}" Command="{Binding CancelEditCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="12,5" Margin="0,0,8,0" />
-                                <Button Content="{loc:Loc SaveAndRegen}" Style="{StaticResource AccentButtonStyle}" Padding="14,5"
+                                <Button Content="{loc:Loc Cancel}" Command="{Binding CancelEditCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,8,0" />
+                                <Button Content="{loc:Loc SaveAndRegen}" Style="{StaticResource CompactAccentButtonStyle}"
                                         Command="{Binding DataContext.SubmitEditCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                             </StackPanel>
                         </StackPanel>
@@ -102,14 +106,14 @@
                                                     Visibility="{Binding ShowMarkdown, Converter={StaticResource BoolToVis}}" />
 
                         <!-- 타이핑 대기 애니메이션: 텍스트 한 줄 높이 안에서 점만 움직인다 -->
-                        <StackPanel x:Name="Typing" Orientation="Horizontal" Visibility="Collapsed" Height="23" VerticalAlignment="Center">
+                        <StackPanel x:Name="Typing" Orientation="Horizontal" Visibility="Collapsed" Height="24" VerticalAlignment="Center">
                             <Ellipse x:Name="Dot1" Width="7" Height="7" Margin="0,0,5,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Opacity="0.3" />
                             <Ellipse x:Name="Dot2" Width="7" Height="7" Margin="0,0,5,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Opacity="0.3" />
                             <Ellipse x:Name="Dot3" Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Opacity="0.3" />
                         </StackPanel>
 
                         <Border x:Name="AbortedChip" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="7,2" CornerRadius="4" Background="{DynamicResource InlineCodeBackgroundBrush}">
-                            <TextBlock Text="{loc:Loc Aborted}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" />
+                            <TextBlock Text="{loc:Loc Aborted}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" />
                         </Border>
                     </StackPanel>
                 </Border>
@@ -118,35 +122,23 @@
                 <StackPanel x:Name="Footer" Orientation="Horizontal" Margin="0,4,0,0" HorizontalAlignment="Left">
                     <StackPanel x:Name="VariantNav" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,6,0">
                         <Button x:Name="PrevVariant" Command="{Binding DataContext.PreviousVariantCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                Style="{StaticResource SubtleButtonStyle}" Padding="4,3" ToolTip="{loc:Loc TipPrevVariant}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconChevronLeft}" Width="13" Height="13" />
-                        </Button>
-                        <TextBlock Text="{Binding VariantLabel}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="2,0" />
+                                Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipPrevVariant}" Content="{StaticResource IconChevronLeft}" />
+                        <TextBlock Text="{Binding VariantLabel}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" VerticalAlignment="Center" Margin="2,0" />
                         <Button x:Name="NextVariant" Command="{Binding DataContext.NextVariantCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                Style="{StaticResource SubtleButtonStyle}" Padding="4,3" ToolTip="{loc:Loc TipNextVariant}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconChevronRight}" Width="13" Height="13" />
-                        </Button>
+                                Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc TipNextVariant}" Content="{StaticResource IconChevronRight}" />
                     </StackPanel>
 
                     <!-- 숨길 때 Visibility 대신 Opacity 를 쓴다: 보이지 않아도 Tab 으로 들어올 수 있고, 들어오면 드러난다. -->
                     <StackPanel x:Name="MsgActions" Orientation="Horizontal" Opacity="0">
                         <Button Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                Style="{StaticResource SubtleButtonStyle}" Padding="6,4" ToolTip="{loc:Loc Copy}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconCopy}" Width="14" Height="14" />
-                        </Button>
-                        <Button x:Name="EditBtn" Command="{Binding BeginEditCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="6,4" Visibility="Collapsed" ToolTip="{loc:Loc TipEditRegen}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconPencil}" Width="14" Height="14" />
-                        </Button>
+                                Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc Copy}" Content="{StaticResource IconCopy}" />
+                        <Button x:Name="EditBtn" Command="{Binding BeginEditCommand}" Style="{StaticResource RowIconButtonStyle}" Visibility="Collapsed" ToolTip="{loc:Loc TipEditRegen}" Content="{StaticResource IconPencil}" />
                         <Button x:Name="RegenBtn" Command="{Binding DataContext.RegenerateMessageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                Style="{StaticResource SubtleButtonStyle}" Padding="6,4" Visibility="Collapsed" ToolTip="{loc:Loc Regenerate}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconRegenerate}" Width="14" Height="14" />
-                        </Button>
+                                Style="{StaticResource RowIconButtonStyle}" Visibility="Collapsed" ToolTip="{loc:Loc Regenerate}" Content="{StaticResource IconRegenerate}" />
                         <Button Command="{Binding DataContext.DeleteMessageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                Style="{StaticResource SubtleButtonStyle}" Padding="6,4" ToolTip="{loc:Loc Delete}">
-                            <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconDelete}" Width="14" Height="14" />
-                        </Button>
+                                Style="{StaticResource RowIconButtonStyle}" ToolTip="{loc:Loc Delete}" Content="{StaticResource IconDelete}" />
                         <!-- 모델 · 시각 · 걸린 시간 · 속도 -->
-                        <TextBlock Text="{Binding InfoText}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding InfoText}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
@@ -170,7 +162,7 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding IsReasoningExpanded}" Value="True">
                 <Setter TargetName="ReasoningBody" Property="Visibility" Value="Visible" />
-                <Setter TargetName="ReasoningChevron" Property="Data" Value="{StaticResource IconChevronDown}" />
+                <Setter TargetName="ReasoningChevron" Property="Text" Value="{StaticResource IconChevronDown}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding HasVariants}" Value="True">
                 <Setter TargetName="VariantNav" Property="Visibility" Value="Visible" />
@@ -184,9 +176,9 @@
                 <Setter TargetName="NextVariant" Property="IsHitTestVisible" Value="False" />
             </DataTrigger>
             <DataTrigger Binding="{Binding HasError}" Value="True">
-                <Setter TargetName="RawText" Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                <Setter TargetName="RawText" Property="Foreground" Value="{DynamicResource DangerBrush}" />
                 <!-- 오류는 눈에 띄어야 하므로 어시스턴트라도 테두리를 씌운다. -->
-                <Setter TargetName="Bubble" Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+                <Setter TargetName="Bubble" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                 <Setter TargetName="Bubble" Property="BorderThickness" Value="1" />
                 <Setter TargetName="Bubble" Property="Padding" Value="15,10" />
             </DataTrigger>

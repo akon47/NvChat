@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="urn:hwans-wpf"
     xmlns:views="clr-namespace:NvChat.Views"
     xmlns:vm="clr-namespace:NvChat.ViewModels"
     xmlns:behaviors="clr-namespace:NvChat.Behaviors"
@@ -17,7 +18,7 @@
     ShowInTaskbar="False"
     ShowMinimizeButton="False"
     ShowMaximizeButton="False"
-    Style="{StaticResource NvWindowStyle}"
+    Style="{StaticResource AppWindowStyle}"
     WindowStartupLocation="CenterOwner"
     d:DataContext="{d:DesignInstance vm:SettingsViewModel}"
     >
@@ -41,21 +42,21 @@
         </Grid.RowDefinitions>
 
         <!-- 분류는 왼쪽 탭으로 나눈다(예전엔 모든 설정이 한 줄 스크롤에 이어져 원하는 항목을 찾기 어려웠다). -->
-        <TabControl Grid.Row="0" Style="{StaticResource SettingsTabControlStyle}" SelectedIndex="{Binding SelectedTabIndex}">
+        <TabControl Grid.Row="0" Style="{StaticResource SideTabControlStyle}" SelectedIndex="{Binding SelectedTabIndex}">
 
             <!-- ===== 연결 ===== -->
             <TabItem Header="{loc:Loc SecConnection}">
                 <ScrollViewer Style="{StaticResource PageScrollStyle}">
                     <StackPanel>
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <Grid>
                                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc SecConnection}" />
-                                    <Button HorizontalAlignment="Right" Command="{Binding OpenApiKeyPageCommand}" Style="{StaticResource SubtleButtonStyle}" Content="{loc:Loc BtnGetApiKey}" FontSize="12" Padding="8,4" />
+                                    <Button HorizontalAlignment="Right" Command="{Binding OpenApiKeyPageCommand}" Style="{StaticResource LinkButtonStyle}" Content="{loc:Loc BtnGetApiKey}" FontSize="12" />
                                 </Grid>
-                                <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc ApiKeyHelp}" Margin="0,6,0,10" />
+                                <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc ApiKeyHelp}" Margin="0,6,0,10" />
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc ApiKey}" Margin="0,0,0,4" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc ApiKey}" Margin="0,0,0,4" />
                                 <!-- 키는 기본으로 가린다(화면 공유·어깨너머 노출 방지). 눈 버튼으로 잠깐 볼 수 있다. -->
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -68,23 +69,21 @@
                                                  Visibility="{Binding IsApiKeyVisible, Converter={StaticResource InverseBoolToVis}}" />
                                     <TextBox Grid.Column="0" Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}" Tag="nvapi-..." FontFamily="Consolas, Segoe UI" AutomationProperties.Name="{loc:Loc ApiKey}"
                                              Visibility="{Binding IsApiKeyVisible, Converter={StaticResource BoolToVis}}" />
-                                    <Button Grid.Column="1" Command="{Binding ToggleApiKeyVisibilityCommand}" Style="{StaticResource SubtleButtonStyle}" Padding="9" Margin="4,0,0,0" ToolTip="{loc:Loc TipShowApiKey}">
-                                        <Path Width="16" Height="16">
-                                            <Path.Style>
-                                                <Style TargetType="Path" BasedOn="{StaticResource IconStyle}">
-                                                    <Setter Property="Data" Value="{StaticResource IconEye}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
-                                                            <Setter Property="Data" Value="{StaticResource IconEyeOff}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Path.Style>
-                                        </Path>
+                                    <Button Grid.Column="1" Command="{Binding ToggleApiKeyVisibilityCommand}" Margin="4,0,0,0" ToolTip="{loc:Loc TipShowApiKey}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                                                <Setter Property="Content" Value="{StaticResource IconEye}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
+                                                        <Setter Property="Content" Value="{StaticResource IconEyeOff}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
                                     </Button>
                                 </Grid>
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc BaseUrl}" Margin="0,12,0,4" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc BaseUrl}" Margin="0,12,0,4" />
                                 <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}" Tag="https://integrate.api.nvidia.com/v1" FontFamily="Consolas, Segoe UI" AutomationProperties.Name="{loc:Loc BaseUrl}" />
 
                                 <Grid Margin="0,12,0,0">
@@ -92,7 +91,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Command="{Binding TestConnectionCommand}" Content="{loc:Loc TestConnection}" Padding="14,7" />
+                                    <Button Grid.Column="0" Command="{Binding TestConnectionCommand}" Content="{loc:Loc TestConnection}" />
                                     <TextBlock Grid.Column="1" Text="{Binding TestStatus}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Margin="12,0,0,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -116,11 +115,11 @@
             <TabItem Header="{loc:Loc SecGeneral}">
                 <ScrollViewer Style="{StaticResource PageScrollStyle}">
                     <StackPanel>
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc SecAppearance}" />
                                 <Grid Margin="0,12,0,0">
-                                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc SetLanguage}" />
+                                    <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc SetLanguage}" />
                                     <ComboBox HorizontalAlignment="Right" Width="200" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc SetLanguage}">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate>
@@ -130,7 +129,7 @@
                                     </ComboBox>
                                 </Grid>
                                 <Grid Margin="0,10,0,0">
-                                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc SetTheme}" />
+                                    <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc SetTheme}" />
                                     <ComboBox HorizontalAlignment="Right" Width="200" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc SetTheme}">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate>
@@ -139,16 +138,26 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
                                 </Grid>
+                                <Grid Margin="0,10,0,0" Visibility="{Binding SupportsGlass, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc SetGlass}" />
+                                    <ComboBox HorizontalAlignment="Right" Width="200" ItemsSource="{Binding GlassOptions}" SelectedItem="{Binding SelectedGlass, Mode=TwoWay}" IsEnabled="{Binding IsGlassAvailable}" AutomationProperties.Name="{loc:Loc SetGlass}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Display}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
                                 <Grid Margin="0,14,0,8">
-                                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc SetUiScale}" />
-                                    <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding UiScalePercent, StringFormat={}{0:0}%}" />
+                                    <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc SetUiScale}" />
+                                    <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding UiScalePercent, StringFormat={}{0:0}%}" />
                                 </Grid>
                                 <Slider Minimum="80" Maximum="160" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding UiScalePercent, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc SetUiScale}" />
-                                <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc UiScaleHelp}" Margin="0,8,0,0" />
+                                <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc UiScaleHelp}" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc SecBehavior}" />
                                 <CheckBox Content="{loc:Loc SendOnEnter}" IsChecked="{Binding SendOnEnter}" Margin="0,14,0,0" />
@@ -156,15 +165,15 @@
                                 <CheckBox Content="{loc:Loc NotifyOnComplete}" IsChecked="{Binding NotifyOnComplete}" Margin="0,10,0,0" />
 
                                 <Grid Margin="0,16,0,8">
-                                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc ContextLimit}" />
-                                    <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding ContextLimitText}" />
+                                    <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc ContextLimit}" />
+                                    <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding ContextLimitText}" />
                                 </Grid>
                                 <Slider Minimum="0" Maximum="128000" SmallChange="4000" LargeChange="16000" TickFrequency="4000" IsSnapToTickEnabled="True" Value="{Binding ContextTokenLimit, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc ContextLimit}" />
-                                <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc ContextLimitHelp}" Margin="0,8,0,0" />
+                                <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc ContextLimitHelp}" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc DesktopLauncher}" />
                                 <!-- 단축키는 칸에 포커스를 두고 원하는 조합을 직접 누른다. -->
@@ -174,13 +183,13 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc QuickChatHotkey}" />
+                                    <TextBlock Grid.Column="0" Style="{StaticResource RowLabelStyle}" Text="{loc:Loc QuickChatHotkey}" />
                                     <TextBox Grid.Column="1" Width="190" IsReadOnly="True" Text="{Binding HotkeyDisplay, Mode=OneWay}" TextAlignment="Center" FontFamily="Consolas, Segoe UI" Cursor="Arrow"
                                              ToolTip="{loc:Loc TipHotkeyCapture}" AutomationProperties.Name="{loc:Loc QuickChatHotkey}"
                                              behaviors:FormBehaviors.HotkeyCommand="{Binding CaptureHotkeyCommand}" />
-                                    <Button Grid.Column="2" Command="{Binding DisableHotkeyCommand}" Style="{StaticResource SubtleButtonStyle}" Content="{loc:Loc HotkeyOff}" Padding="10,6" Margin="6,0,0,0" />
+                                    <Button Grid.Column="2" Command="{Binding DisableHotkeyCommand}" Style="{StaticResource SubtleButtonStyle}" Content="{loc:Loc HotkeyOff}" Margin="6,0,0,0" />
                                 </Grid>
-                                <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc HotkeyHelp}" Margin="0,8,0,0" />
+                                <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc HotkeyHelp}" Margin="0,8,0,0" />
                                 <CheckBox Content="{loc:Loc MinimizeToTray}" IsChecked="{Binding MinimizeToTrayOnClose}" Margin="0,14,0,0" />
                                 <CheckBox Content="{loc:Loc StartWithWindows}" IsChecked="{Binding StartWithWindows}" Margin="0,10,0,0" />
                             </StackPanel>
@@ -193,20 +202,20 @@
             <TabItem Header="{loc:Loc SecDefaults}">
                 <ScrollViewer Style="{StaticResource PageScrollStyle}">
                     <StackPanel>
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc SecDefaults}" />
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc DefaultModelId}" Margin="0,12,0,4" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc DefaultModelId}" Margin="0,12,0,4" />
                                 <!-- 목록에서 고르거나, 목록에 없는 ID 를 직접 입력한다. -->
-                                <ComboBox Style="{StaticResource EditableComboBoxStyle}" ItemsSource="{Binding ModelIds}" Text="{Binding DefaultModelId, UpdateSourceTrigger=PropertyChanged}"
+                                <ComboBox IsEditable="True" MaxDropDownHeight="320" ItemsSource="{Binding ModelIds}" Text="{Binding DefaultModelId, UpdateSourceTrigger=PropertyChanged}"
                                           FontFamily="Consolas, Segoe UI" AutomationProperties.Name="{loc:Loc DefaultModelId}" />
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc DefaultSystemPrompt}" Margin="0,12,0,4" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc DefaultSystemPrompt}" Margin="0,12,0,4" />
                                 <TextBox Text="{Binding DefaultSystemPrompt, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhDefaultSystemPrompt}"
                                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:Loc DefaultSystemPrompt}" />
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc DefaultParams}" Margin="0,16,0,8" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc DefaultParams}" Margin="0,16,0,8" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -215,34 +224,34 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Temperature" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=STemp, StringFormat=F2}" />
+                                            <TextBlock Text="Temperature" Style="{StaticResource RowLabelStyle}" />
+                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=STemp, StringFormat=F2}" />
                                         </Grid>
                                         <Slider x:Name="STemp" Minimum="0" Maximum="2" SmallChange="0.01" LargeChange="0.1" Value="{Binding Temperature, Mode=TwoWay}" Margin="0,0,0,14" AutomationProperties.Name="Temperature" />
 
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Top P" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=STopP, StringFormat=F2}" />
+                                            <TextBlock Text="Top P" Style="{StaticResource RowLabelStyle}" />
+                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=STopP, StringFormat=F2}" />
                                         </Grid>
                                         <Slider x:Name="STopP" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding TopP, Mode=TwoWay}" Margin="0,0,0,14" AutomationProperties.Name="Top P" />
 
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="{loc:Loc MaxTokens}" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=SMax, StringFormat=N0}" />
+                                            <TextBlock Text="{loc:Loc MaxTokens}" Style="{StaticResource RowLabelStyle}" />
+                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=SMax, StringFormat=N0}" />
                                         </Grid>
                                         <Slider x:Name="SMax" Minimum="256" Maximum="{Binding MaxTokensLimit}" SmallChange="256" LargeChange="1024" TickFrequency="256" IsSnapToTickEnabled="True"
                                                 Value="{Binding MaxTokens, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc MaxTokens}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Frequency Penalty" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=SFreq, StringFormat=F2}" />
+                                            <TextBlock Text="Frequency Penalty" Style="{StaticResource RowLabelStyle}" />
+                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=SFreq, StringFormat=F2}" />
                                         </Grid>
                                         <Slider x:Name="SFreq" Minimum="-2" Maximum="2" SmallChange="0.01" LargeChange="0.1" Value="{Binding FrequencyPenalty, Mode=TwoWay}" Margin="0,0,0,14" AutomationProperties.Name="Frequency Penalty" />
 
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Presence Penalty" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}" FontSize="12" Text="{Binding Value, ElementName=SPres, StringFormat=F2}" />
+                                            <TextBlock Text="Presence Penalty" Style="{StaticResource RowLabelStyle}" />
+                                            <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Text="{Binding Value, ElementName=SPres, StringFormat=F2}" />
                                         </Grid>
                                         <Slider x:Name="SPres" Minimum="-2" Maximum="2" SmallChange="0.01" LargeChange="0.1" Value="{Binding PresencePenalty, Mode=TwoWay}" AutomationProperties.Name="Presence Penalty" />
                                     </StackPanel>
@@ -257,24 +266,24 @@
             <TabItem Header="{loc:Loc SecPersonalization}">
                 <ScrollViewer Style="{StaticResource PageScrollStyle}">
                     <StackPanel>
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc SecPersonalization}" />
-                                <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc CustomInstructions}" Margin="0,4,0,10" />
+                                <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc CustomInstructions}" Margin="0,4,0,10" />
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc AboutYou}" Margin="0,0,0,4" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc AboutYou}" Margin="0,0,0,4" />
                                 <TextBox Text="{Binding AboutYou, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhAboutYou}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" MaxHeight="110" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:Loc AboutYou}" />
 
-                                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{loc:Loc ResponseStyle}" Margin="0,12,0,4" />
+                                <TextBlock Style="{StaticResource RowLabelStyle}" Text="{loc:Loc ResponseStyle}" Margin="0,12,0,4" />
                                 <TextBox Text="{Binding ResponseStyle, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhResponseStyle}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" MaxHeight="110" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:Loc ResponseStyle}" />
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource SettingsCardStyle}">
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc PromptPresets}" />
-                                    <Button HorizontalAlignment="Right" Command="{Binding AddPresetCommand}" Style="{StaticResource SubtleButtonStyle}" Content="{loc:Loc AddPreset}" FontSize="12.5" Padding="8,4" />
+                                    <Button HorizontalAlignment="Right" Command="{Binding AddPresetCommand}" Style="{StaticResource LinkButtonStyle}" Content="{loc:Loc AddPreset}" FontSize="12" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Presets}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
@@ -288,9 +297,7 @@
                                                 <TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhPresetName}" Margin="0,0,6,0" VerticalAlignment="Top" AutomationProperties.Name="{loc:Loc PhPresetName}" />
                                                 <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Tag="{loc:Loc PhPresetBody}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="90" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:Loc PhPresetBody}" />
                                                 <Button Grid.Column="2" Command="{Binding DataContext.RemovePresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
-                                                        Style="{StaticResource SubtleButtonStyle}" Padding="7" Margin="4,0,0,0" VerticalAlignment="Top" ToolTip="{loc:Loc Delete}">
-                                                    <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconDelete}" Width="14" Height="14" />
-                                                </Button>
+                                                        Style="{StaticResource RowIconButtonStyle}" Margin="4,0,0,0" VerticalAlignment="Top" ToolTip="{loc:Loc Delete}" Content="{StaticResource IconDelete}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -304,7 +311,7 @@
             <!-- ===== 키보드 단축키 ===== -->
             <TabItem Header="{loc:Loc SecShortcuts}">
                 <ScrollViewer Style="{StaticResource PageScrollStyle}">
-                    <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                    <Border Style="{StaticResource SettingsCardStyle}" VerticalAlignment="Top">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{loc:Loc SecShortcuts}" />
                             <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="0,8,0,0" Focusable="False">
@@ -315,9 +322,9 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Style="{StaticResource FieldLabelStyle}" Text="{Binding Description}" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="0" Style="{StaticResource RowLabelStyle}" Text="{Binding Description}" Margin="0,0,12,0" />
                                             <Border Grid.Column="1" Style="{StaticResource KeyChipStyle}">
-                                                <TextBlock Text="{Binding Keys}" Foreground="{DynamicResource ForegroundBrush}" FontFamily="Consolas, Segoe UI" FontSize="11.5" />
+                                                <TextBlock Text="{Binding Keys}" Foreground="{DynamicResource ForegroundBrush}" FontFamily="Consolas, Segoe UI" FontSize="12" />
                                             </Border>
                                         </Grid>
                                     </DataTemplate>
@@ -331,7 +338,7 @@
             <!-- ===== 정보 ===== -->
             <TabItem Header="{loc:Loc SecAbout}">
                 <ScrollViewer Style="{StaticResource PageScrollStyle}">
-                    <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                    <Border Style="{StaticResource SettingsCardStyle}" VerticalAlignment="Top">
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -342,28 +349,28 @@
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="NvChat" Foreground="{DynamicResource ForegroundBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding CurrentVersionText}" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                        <TextBlock Text="{Binding CurrentVersionText}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" />
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc AboutDescription}" Margin="0,4,0,0" />
+                                    <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc AboutDescription}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </Grid>
 
                             <WrapPanel Margin="0,14,0,0">
-                                <Button Command="{Binding OpenGitHubCommand}" Padding="12,6" Margin="0,0,8,6">
+                                <Button Command="{Binding OpenGitHubCommand}" Margin="0,0,8,6">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconGitHub}" Width="15" Height="15" />
+                                        <Path Style="{StaticResource LogoPathStyle}" Data="{StaticResource IconGitHub}" />
                                         <TextBlock Text="GitHub" Margin="7,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
-                                <Button Command="{Binding OpenDataFolderCommand}" Padding="12,6" Margin="0,0,8,6" ToolTip="{Binding DataFolder}" AutomationProperties.Name="{loc:Loc OpenDataFolder}">
+                                <Button Command="{Binding OpenDataFolderCommand}" Margin="0,0,8,6" ToolTip="{Binding DataFolder}" AutomationProperties.Name="{loc:Loc OpenDataFolder}">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconFolder}" Width="15" Height="15" />
+                                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconFolder}" FontSize="14" />
                                         <TextBlock Text="{loc:Loc OpenDataFolder}" Margin="7,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
-                                <Button Command="{Binding CheckUpdateCommand}" Padding="12,6" Margin="0,0,8,6">
+                                <Button Command="{Binding CheckUpdateCommand}" Margin="0,0,8,6">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Style="{StaticResource IconStyle}" Data="{StaticResource IconRefresh}" Width="15" Height="15" />
+                                        <TextBlock Style="{StaticResource IconTextBlockStyle}" Text="{StaticResource IconRefresh}" FontSize="14" />
                                         <TextBlock Text="{loc:Loc CheckNow}" Margin="7,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
@@ -371,7 +378,7 @@
                             <TextBlock Text="{Binding UpdateStatus}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
 
                             <CheckBox Content="{loc:Loc AutoCheckUpdates}" IsChecked="{Binding AutoCheckUpdates}" Margin="0,12,0,0" />
-                            <TextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc UpdateHelp}" Margin="0,8,0,0" />
+                            <ui:WordWrapTextBlock Style="{StaticResource HelpTextStyle}" Text="{loc:Loc UpdateHelp}" Margin="0,8,0,0" />
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
@@ -379,10 +386,10 @@
         </TabControl>
 
         <!-- 하단 버튼 -->
-        <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Command="{Binding CancelCommand}" Content="{loc:Loc Cancel}" Padding="18,8" Margin="0,0,10,0" />
-                <Button Command="{Binding SaveCommand}" Style="{StaticResource AccentButtonStyle}" Content="{loc:Loc Save}" Padding="22,8" IsDefault="True" />
+        <Border Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <StackPanel Style="{StaticResource DialogButtonsPanelStyle}">
+                <Button Command="{Binding CancelCommand}" Style="{StaticResource DialogButtonStyle}" Content="{loc:Loc Cancel}" />
+                <Button Command="{Binding SaveCommand}" Style="{StaticResource DialogPrimaryButtonStyle}" Content="{loc:Loc Save}" IsDefault="True" />
             </StackPanel>
         </Border>
     </Grid>

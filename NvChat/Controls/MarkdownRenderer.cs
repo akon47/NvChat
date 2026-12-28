@@ -29,8 +29,8 @@ public static partial class MarkdownRenderer
     private const int MaxHighlightLength = 20000;
 
     /// <summary>본문 글자 크기와 줄 높이(약 1.6배). 사용자 말풍선의 일반 텍스트도 같은 값을 쓴다.</summary>
-    public const double BodyFontSize = 14.5;
-    public const double BodyLineHeight = 23;
+    public const double BodyFontSize = 15;
+    public const double BodyLineHeight = 24;
 
     private const double CodeFontSize = 13;
     private const double CodeLineHeight = 20;
@@ -124,7 +124,7 @@ public static partial class MarkdownRenderer
 
     private static Block BuildHeading(int level, string text)
     {
-        double size = level switch { 1 => 22, 2 => 19, 3 => 16.5, 4 => 15, _ => BodyFontSize };
+        double size = level switch { 1 => 22, 2 => 20, 3 => 17, 4 => 15, _ => BodyFontSize };
         Paragraph paragraph = new()
         {
             FontSize = size,
@@ -180,7 +180,7 @@ public static partial class MarkdownRenderer
                 if (item.Task is { } done)
                 {
                     Run box = new(done ? "  " : "  ") { FontFamily = IconFont, FontSize = 13 };
-                    box.SetResourceReference(TextElement.ForegroundProperty, done ? "AccentBrush" : "SecondaryForegroundBrush");
+                    box.SetResourceReference(TextElement.ForegroundProperty, done ? "AccentTextBrush" : "SecondaryForegroundBrush");
                     paragraph.Inlines.Add(box);
                 }
                 else
@@ -200,7 +200,7 @@ public static partial class MarkdownRenderer
                     }
 
                     Run markerRun = new(marker + "  ");
-                    markerRun.SetResourceReference(TextElement.ForegroundProperty, "AccentBrush");
+                    markerRun.SetResourceReference(TextElement.ForegroundProperty, "AccentTextBrush");
                     paragraph.Inlines.Add(markerRun);
                 }
 
@@ -295,7 +295,7 @@ public static partial class MarkdownRenderer
         Paragraph paragraph = new()
         {
             FontFamily = MathFont,
-            FontSize = 16.5,
+            FontSize = 17,
             LineHeight = 26,
             TextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 6, 0, 12),
@@ -321,7 +321,9 @@ public static partial class MarkdownRenderer
             return left && right ? TextAlignment.Center : right ? TextAlignment.Right : TextAlignment.Left;
         }).ToList();
 
-        Table table = new() { CellSpacing = 0, Margin = new Thickness(0, 2, 0, 12) };
+        // 선은 칸마다 오른쪽·아래에만, 왼쪽·위는 표가 긋는다. 칸마다 네 변을 반씩 그으면 안쪽 선이 두 픽셀에 걸쳐 번진다.
+        Table table = new() { CellSpacing = 0, Margin = new Thickness(0, 2, 0, 12), BorderThickness = new Thickness(1, 1, 0, 0) };
+        table.SetResourceReference(Block.BorderBrushProperty, "BorderStrongBrush");
         for (int c = 0; c < headers.Count; c++) table.Columns.Add(new TableColumn { Width = GridLength.Auto });
 
         TableRowGroup group = new();
@@ -339,7 +341,7 @@ public static partial class MarkdownRenderer
 
             TableCell cell = new(paragraph)
             {
-                BorderThickness = new Thickness(0.5),
+                BorderThickness = new Thickness(0, 0, 1, 1),
                 Padding = new Thickness(10, 5, 10, 5),
             };
             cell.SetResourceReference(TableCell.BorderBrushProperty, "BorderStrongBrush");
@@ -395,7 +397,7 @@ public static partial class MarkdownRenderer
         TextBlock languageLabel = new()
         {
             Text = string.IsNullOrWhiteSpace(language) ? "text" : language.ToLowerInvariant(),
-            FontSize = 11.5,
+            FontSize = 12,
             Margin = new Thickness(12, 5, 8, 5),
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -412,7 +414,7 @@ public static partial class MarkdownRenderer
             wrapped = !wrapped;
             document.PageWidth = wrapped ? double.NaN : naturalWidth;
             codeView.HorizontalScrollBarVisibility = wrapped ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
-            if (wrapped) wrapButton.SetResourceReference(Control.ForegroundProperty, "AccentBrush");
+            if (wrapped) wrapButton.SetResourceReference(Control.ForegroundProperty, "AccentTextBrush");
             else wrapButton.ClearValue(Control.ForegroundProperty);
         };
         Grid.SetColumn(wrapButton, 1);
@@ -462,9 +464,9 @@ public static partial class MarkdownRenderer
         {
             Margin = new Thickness(0, 3, 2, 3),
             Padding = new Thickness(8, 2, 8, 2),
-            FontSize = 11.5,
+            FontSize = 12,
             Cursor = Cursors.Hand,
-            Style = Application.Current?.TryFindResource("SubtleButtonStyle") as Style,
+            Style = Application.Current?.TryFindResource("CompactSubtleButtonStyle") as Style,
         };
         BindLabel(button, labelKey);
         return button;
@@ -706,7 +708,7 @@ public static partial class MarkdownRenderer
         if (UrlSafety.ToSafeUri(url) is not { } uri) return content;
 
         Hyperlink link = new(content) { Cursor = Cursors.Hand, NavigateUri = uri, ToolTip = uri.ToString() };
-        link.SetResourceReference(TextElement.ForegroundProperty, "AccentBrush");
+        link.SetResourceReference(TextElement.ForegroundProperty, "AccentTextBrush");
         link.RequestNavigate += (_, e) =>
         {
             // 클릭 시점에도 한 번 더 확인한다.

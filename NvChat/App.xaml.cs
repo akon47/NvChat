@@ -4,8 +4,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Hwans.Wpf.Diagnostics;
 using NvChat.Behaviors;
 using NvChat.Localization;
 using NvChat.Services;
@@ -16,7 +16,7 @@ namespace NvChat;
 
 /// <summary>
 /// 합성 루트. 단일 인스턴스 / 트레이 / 전역 단축키 / 창 간 배선(설정·확인 대화상자·닫기 정책) / 전역 예외 처리 / 주기적 업데이트 확인을 맡는다.
-/// 개발·검증용으로 <c>--screenshot &lt;png&gt; [--page main|settings|quick|dialog|menu] [--theme Dark|Light|HighContrast] [--scale 1.25] [--size 900x700] [--state advanced,find,…] [--tab n]</c>
+/// 개발·검증용으로 <c>--screenshot &lt;png&gt; [--page main|settings|quick|dialog|menu] [--theme Dark|Light|HighContrast] [--glass Mica|Acrylic] [--lang ko-KR|en-US] [--dpi 144] [--scale 1.25] [--size 900x700] [--state advanced,find,…] [--tab n]</c>
 /// 모드를 제공한다(창을 렌더해 PNG 로 저장하고 종료).
 /// </summary>
 public partial class App : Application
@@ -314,7 +314,7 @@ public partial class App : Application
     // ===== 스크린샷 모드(UI 검증용) =====
 
     /// <summary>
-    /// <c>--screenshot &lt;png&gt; [--page …] [--theme …] [--scale …] [--size WxH] [--state …] [--tab n]</c>: 해당 창을 띄워 렌더링한 뒤 PNG 로 저장하고 종료한다.
+    /// <c>--screenshot &lt;png&gt; [--page …] [--theme …] [--glass …] [--dpi …] [--scale …] [--size WxH] [--state …] [--tab n]</c>: 해당 창을 띄워 렌더링한 뒤 PNG 로 저장하고 종료한다.
     /// 사람이 보지 않고도(에이전트·CI) UI 변경을 확인하기 위한 개발용 모드. 바인딩 오류는 <c>&lt;png&gt;.binding.log</c> 에 남긴다. 처리했으면 true.
     /// </summary>
     private bool TryHandleScreenshot(string[] args)
@@ -331,6 +331,7 @@ public partial class App : Application
         PresentationTraceSources.DataBindingSource.Listeners.Add(new TextWriterTraceListener(output + ".binding.log"));
         PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Warning;
 
+        SettingsStore.IsReadOnly = true;
         MainViewModel viewModel = new();
 
         // 가짜 서버로 전송 경로까지 확인할 때: --api-key x --base-url http://127.0.0.1:8765/v1 --send "질문" --delay 6000
@@ -338,8 +339,13 @@ public partial class App : Application
         if (ArgValue(args, "--base-url") is { } baseUrl) viewModel.GetCurrentSettings().BaseUrl = baseUrl;
         int delay = int.TryParse(ArgValue(args, "--delay"), out int customDelay) ? customDelay : 2500;
 
-        if (theme is not null) ThemeManager.Instance.Apply(theme);
-        if (double.TryParse(ArgValue(args, "--scale"), System.Globalization.CultureInfo.InvariantCulture, out double scale)) ThemeManager.Instance.Scale = scale;
+        var settings = viewModel.GetCurrentSettings(); // 설정 창도 이 값을 보고 제 화면의 모양을 정한다
+        settings.Theme = theme ?? settings.Theme;
+        settings.Glass = ArgValue(args, "--glass") ?? settings.Glass;
+        AppearanceService.Instance.Apply(settings.Theme, settings.Glass);
+        if (ArgValue(args, "--lang") is { } language) LocalizationManager.Instance.Culture = language;
+        int dpi = int.TryParse(ArgValue(args, "--dpi"), out int customDpi) ? customDpi : 0;
+        if (double.TryParse(ArgValue(args, "--scale"), System.Globalization.CultureInfo.InvariantCulture, out double scale)) AppearanceService.Instance.Scale = scale;
 
         // 트레이 메뉴 견본: 메뉴만 띄워 한 줄을 강조한 상태로 저장한다. --page tray [--hover n]
         if (page == "tray")
@@ -389,6 +395,8 @@ public partial class App : Application
             window.Height = height;
         }
 
+        if (dpi > 0) Snapshot.SimulateDpi(window, dpi);
+
         if (page is "main" or "quick" or "menu") _ = LoadForScreenshotAsync(viewModel, states, ArgValue(args, "--select"), ArgValue(args, "--send"), ArgValue(args, "--then"));
 
         _ = Dispatcher.InvokeAsync(async () =>
@@ -404,7 +412,7 @@ public partial class App : Application
                 }
 
                 if (page == "menu") await RenderConversationMenuAsync(window, output);
-                else RenderToPng(window, output);
+                else Snapshot.Save(window, output);
             }
             finally
             {
@@ -486,7 +494,7 @@ public partial class App : Application
         menu.PlacementTarget = row;
         menu.IsOpen = true;
         await Task.Delay(500);
-        RenderToPng(menu, output);
+        Snapshot.Save(menu, output);
         menu.IsOpen = false;
     }
 
@@ -505,20 +513,8 @@ public partial class App : Application
             typeof(MenuItem).GetProperty(nameof(MenuItem.IsHighlighted))?.SetValue(item, true);
         await Task.Delay(300);
 
-        RenderToPng(menu, output);
+        Snapshot.Save(menu, output);
         menu.IsOpen = false;
-    }
-
-    private static void RenderToPng(FrameworkElement element, string output)
-    {
-        var dpi = VisualTreeHelper.GetDpi(element);
-        RenderTargetBitmap bitmap = new((int)Math.Ceiling(element.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(element.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-        bitmap.Render(element);
-
-        PngBitmapEncoder encoder = new();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = File.Create(output);
-        encoder.Save(stream);
     }
 
     private static IEnumerable<T> FindDescendants<T>(DependencyObject root) where T : DependencyObject

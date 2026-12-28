@@ -54,7 +54,7 @@ Streaming chat · saved conversations · live markdown/code rendering · reasoni
 - **Quality of life** — right-click menu on conversations (pin · rename · delete), toast feedback for copy/export, dismissible status banner, scroll-to-bottom button, remembers window size/position, collapsible sidebar, a full set of keyboard shortcuts (listed in Settings), first-time tray hint, periodic update checks
 - **Safe storage** — API key encrypted with Windows DPAPI (masked in Settings), one file per conversation written atomically in the background, corrupt files kept aside instead of deleted
 - **Multi-language** — English & Korean UI, switchable in Settings (defaults to your Windows language on first run)
-- **Themes & accessibility** — **dark / light / high-contrast** (or follow Windows), **zoom** 80–160% (`Ctrl+=` / `Ctrl+-`), screen-reader names on icon buttons, every action reachable by keyboard
+- **Themes & accessibility** — **dark / light / high-contrast** (or follow Windows), optional **glass background** (Mica / Acrylic, Windows 11 22H2+), **zoom** 80–160% (`Ctrl+=` / `Ctrl+-`), screen-reader names on icon buttons, every action reachable by keyboard
 - **UI** — custom title bar with DWM rounded corners, Windows 11 snap layouts and a keyboard focus ring; NVIDIA-green accent; ChatGPT/Claude-style layout (bubble only on your messages); resizable, auto-collapsing sidebar; smooth scrolling and transitions; themed dialogs, menus and tray menu throughout
 
 ## 📦 Download
@@ -128,8 +128,8 @@ git push origin v1.0.0
 
 ## 🧩 Tech
 
-.NET 10 / WPF (`net10.0-windows`), MVVM with the CommunityToolkit.Mvvm source generators (no code-behind event handlers — attached behaviors instead), a custom `WindowView` (WindowChrome dark title bar with DWM rounded corners and Windows 11 snap layouts), swappable dark/light/high-contrast palettes, and a
-self-written markdown renderer + syntax highlighter — no external UI libraries. The message list is virtualized and markdown is re-rendered
+.NET 10 / WPF (`net10.0-windows`), MVVM with the CommunityToolkit.Mvvm source generators (no code-behind event handlers — attached behaviors instead), a custom `WindowView` (WindowChrome dark title bar with DWM rounded corners and Windows 11 snap layouts), swappable dark/light/high-contrast palettes with an optional glass background (the shared look lives in `Hwans.Wpf/`), and a
+self-written markdown renderer + syntax highlighter — no third-party UI packages. The message list is virtualized and markdown is re-rendered
 incrementally (only the blocks that changed), so long conversations and long streaming answers stay responsive.
 
 - Endpoint: `https://integrate.api.nvidia.com/v1` (OpenAI-compatible, configurable in Settings)

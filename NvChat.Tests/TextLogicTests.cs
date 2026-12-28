@@ -339,13 +339,18 @@ public class ConversationStoreTests
     }
 }
 
-public class ThemeManagerTests
+public class AppearanceSettingsTests
 {
     [Theory]
-    [InlineData("ForegroundBrush", "ForegroundColor")]
-    [InlineData("AccentSoftBrush", "AccentColor")]
-    [InlineData("OverlayHoverBrush", "OverlayColor")]
-    [InlineData("OverlayPressedBrush", "OverlayColor")]
-    [InlineData("SyntaxKeywordBrush", "SyntaxKeywordColor")]
-    public void MapsBrushKeysToPaletteKeys(string brush, string color) => Assert.Equal(color, ThemeManager.ColorKeyFor(brush));
+    [InlineData("Light", "Mica", "Light", "Mica")]
+    [InlineData("HighContrast", "Acrylic", "HighContrast", "Acrylic")]
+    [InlineData("Sepia", "Frosted", "System", "None")]
+    [InlineData("", null, "System", "None")]
+    public void UnknownAppearanceValuesFallBack(string theme, string? glass, string expectedTheme, string expectedGlass)
+    {
+        AppSettings settings = new() { Theme = theme, Glass = glass! };
+        settings.Normalize();
+        Assert.Equal(expectedTheme, settings.Theme);
+        Assert.Equal(expectedGlass, settings.Glass);
+    }
 }

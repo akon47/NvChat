@@ -159,7 +159,15 @@ public sealed class TrayService : IDisposable
                 continue;
             }
 
-            MenuItem menuItem = new() { Icon = Application.Current?.TryFindResource(item.IconKey) as Geometry };
+            MenuItem menuItem = new()
+            {
+                Icon = new TextBlock
+                {
+                    Style = Application.Current?.TryFindResource("IconTextBlockStyle") as Style,
+                    Text = Application.Current?.TryFindResource(item.IconKey) as string ?? "",
+                    FontSize = 14,
+                },
+            };
             menuItem.SetBinding(HeaderedItemsControl.HeaderProperty, new Binding($"[{item.TextKey}]") { Source = LocalizationManager.Instance, Mode = BindingMode.OneWay });
             menuItem.Click += (_, _) => item.Run();
             menu.Items.Add(menuItem);

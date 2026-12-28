@@ -15,6 +15,9 @@ namespace NvChat.Services;
 /// </summary>
 public sealed class SettingsStore : ISettingsStore
 {
+    /// <summary>저장을 막는다. 스크린샷 모드가 잠깐 바꿔 본 값이 사용자의 설정에 남지 않도록.</summary>
+    public static bool IsReadOnly { get; set; }
+
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private string? _preservedCipher;
@@ -76,6 +79,8 @@ public sealed class SettingsStore : ISettingsStore
 
     public void Save(AppSettings settings)
     {
+        if (IsReadOnly) return;
+
         if (_blockSave) return;
 
         string? encryptedKey;
