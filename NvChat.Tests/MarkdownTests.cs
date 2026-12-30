@@ -25,6 +25,19 @@ public class MarkdownSegmenterTests
         Assert.Equal(2, segments[1].Lines.Count);
     }
 
+    [Theory]
+    [InlineData("# C#", "C#")]
+    [InlineData("## About F# ##", "About F#")]
+    [InlineData("# Title #", "Title")]
+    [InlineData("## Title##", "Title")]
+    [InlineData("# Title", "Title")]
+    [InlineData("# #", "")]
+    public void HeadingKeepsAHashThatBelongsToTheText(string line, string expected)
+    {
+        Assert.True(MarkdownSegmenter.TryHeading(line, out _, out string text));
+        Assert.Equal(expected, text);
+    }
+
     [Fact]
     public void CodeFenceKeepsContentVerbatim()
     {

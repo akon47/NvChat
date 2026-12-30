@@ -424,7 +424,11 @@ internal static class MarkdownSegmenter
         if (hashes >= trimmed.Length || trimmed[hashes] != ' ') return false;
 
         level = hashes;
-        text = trimmed[(hashes + 1)..].Trim().TrimEnd('#').TrimEnd();
+        text = trimmed[(hashes + 1)..].Trim();
+        // A # right after a letter belongs to the title ("# C#"), unless the run mirrors the opening one ("## Title##").
+        string open = text.TrimEnd('#');
+        int closing = text.Length - open.Length;
+        if (open.Length == 0 || char.IsWhiteSpace(open[^1]) || (closing > 1 && closing >= hashes)) text = open.TrimEnd();
         return true;
     }
 
